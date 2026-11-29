@@ -1,5 +1,5 @@
 {
-  "merkleRoot": "8562d8376ca8a4e179e535f2d9dccf9243e59b2519ffb89e37b8e01c78602f1e",
+  "merkleRoot": "809873e89a878ab3d68cc676a1fd8dc8ce122b4a1e3c0054e6c0280c9d40bf70",
   "observations": [
     {
       "hash": "8c4477b4f683bf830b6fd91bf6958d79596304ddb08a8852ef827504a812d42e",
@@ -270,9 +270,26 @@
         "entityType": "System"
       },
       "timestamp": "2026-11-16T09:17:04.335Z"
+    },
+    {
+      "hash": "8365aed850a13da9c7b5f60f0b5fb82ae05a6ff0bdafa76589b17c904cc49015",
+      "entityName": "RegistryRubricClaimHonest",
+      "content": "2026-11-29: README drops the remaining 5/5 badge, header link and roadmap line; the evaluation section says the self-run used the EARLIER faith.tools rubric (replaced by six guardrails, results do not compare). Listings now name only the Official MCP Registry, mcp.so, Glama and npm (Smithery and Cursor Directory retired). Journey-map label replaces 'The Doxa Way'. Why: doxa-app #5576, Glama renders this README.",
+      "provenance": {
+        "sourceFile": "README.md",
+        "lineNumber": null,
+        "lineRange": null,
+        "fileHash": "778382b4665205e8a77c6e5520f0f6994bcb132d4e42e95d90e973bbf6c4227a",
+        "totalLines": 290,
+        "extractedAt": "2026-11-29T04:36:05.033Z",
+        "verificationStatus": "verified",
+        "extractedBy": "knowledge-graph-merkle.js",
+        "entityType": "Decision"
+      },
+      "timestamp": "2026-11-29T04:36:05.034Z"
     }
   ],
   "lastVerified": "2026-11-14T08:54:03.220Z",
   "version": 1,
-  "lastModified": "2026-11-16T09:17:04.345Z"
+  "lastModified": "2026-11-29T04:36:05.045Z"
 }
