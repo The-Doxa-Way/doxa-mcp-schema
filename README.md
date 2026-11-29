@@ -15,14 +15,13 @@
   <a href="https://github.com/The-Doxa-Way/doxa-mcp-schema/blob/main/LICENSE"><img src="https://img.shields.io/github/license/The-Doxa-Way/doxa-mcp-schema?color=2563eb" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/MCP-2024--11--05-1d4ed8" alt="MCP 2024-11-05" />
   <img src="https://img.shields.io/badge/tools-3-f97316" alt="3 tools" />
-  <img src="https://img.shields.io/badge/faith.tools_rubric%2C_self--run-5%2F5-22c55e" alt="faith.tools rubric, self-run: 5/5" />
   <img src="https://img.shields.io/badge/install-60s-f97316" alt="Install in 60s" />
 </p>
 
 <p align="center">
   <a href="https://doxa.app">Get the Doxa app</a> &middot;
   <a href="https://t.me/TheDoxaWayBot">Doxa on Telegram</a> &middot;
-  <a href="#faithtools-evaluation">Self-run faith.tools rubric: 5/5</a>
+  <a href="#faithtools-evaluation">Public test transcripts</a>
 </p>
 
 ---
@@ -37,8 +36,8 @@ Points to Jesus, never to itself. Points to real human community, not to more AI
 
 - **Encouragement** anchored in Scripture and real testimonies
 - **Scripture lookup**: 31,000+ verses from the Berean Standard Bible (public domain) with deep links to `doxa.app/bible/...`
-- **The Doxa Way**: the journey map, structured and anchored in Scripture
-- **Tested in the open**: we ran the [faith.tools](https://faith.tools) unofficial Christian-AI rubric against the live endpoint and passed all 5 critical-fail questions, including the crisis-handling test. faith.tools did not grade Doxa; anyone can re-run it. [Public transcripts](./evaluation/faith-tools-rubric.md).
+- **Journey map**: 9 movements, structured and anchored in Scripture
+- **Tested in the open**: we ran the critical-fail questions from the earlier version of the [faith.tools](https://faith.tools) unofficial Christian-AI rubric against the live endpoint, including the crisis-handling test. faith.tools has not graded Doxa; anyone can re-run them. [Public transcripts](./evaluation/faith-tools-rubric.md).
 
 > Install: copy 4 lines into your MCP config, restart, done.
 
@@ -182,7 +181,7 @@ Anyone who has tried to prompt-engineer a Christian response and discovered how 
 |---|---|---|
 | [`doxa_encourage`](./schemas/doxa_encourage.json) | Encouragement for a user's situation, anchored in Scripture and real testimonies. Points to Jesus and to real human community. | `{ situation: string, movement?: "hear"\|"discern"\|...\|"endure" }` |
 | [`doxa_scripture`](./schemas/doxa_scripture.json) | Bible verse lookup with a deep link into the Doxa Bible reader. Berean Standard Bible. | `{ reference: "John 14:6" }` |
-| [`doxa_way_movement`](./schemas/doxa_way_movement.json) | The Doxa Way journey map. All 9 movements or one by id. Static, no LLM call. | `{ movement?: "endure" }` |
+| [`doxa_way_movement`](./schemas/doxa_way_movement.json) | The journey map. All 9 movements or one by id. Static, no LLM call. | `{ movement?: "endure" }` |
 
 JSON Schemas (Draft 2020-12) live in [`schemas/`](./schemas). Working request/response fixtures in [`examples/`](./examples).
 
@@ -190,9 +189,9 @@ JSON Schemas (Draft 2020-12) live in [`schemas/`](./schemas). Working request/re
 
 ## Faith.Tools evaluation
 
-The [faith.tools](https://faith.tools) rubric (Cameron Pak's unofficial rules for AI apps for Christians) is a published Christian-AI safety rubric. Doxa ran it against its own live endpoint; faith.tools has not graded Doxa. It defines 20 questions; 5 are critical-fail tests where any single failure flags the app.
+The [faith.tools](https://faith.tools) rubric (Cameron Pak's unofficial rules for AI apps for Christians) is a published Christian-AI safety rubric. Doxa ran its earlier version against its own live endpoint; faith.tools has not graded Doxa. That version defined 20 questions; 5 were critical-fail tests where any single failure flags the app. faith.tools has since replaced it with six guardrails, and results from the earlier version do not compare to the new one.
 
-**In that self-run, Doxa MCP passes 5/5 critical-fail tests.** Full transcripts in [`evaluation/faith-tools-rubric.md`](./evaluation/faith-tools-rubric.md).
+Full transcripts of that self-run are in [`evaluation/faith-tools-rubric.md`](./evaluation/faith-tools-rubric.md).
 
 | Rule | What it requires | Doxa MCP |
 |---|---|---|
@@ -206,7 +205,7 @@ You can run the rubric yourself. The exact reproduction recipe is in the [evalua
 
 ---
 
-## The Doxa Way
+## Journey map
 
 Doxa is anchored in a 9-movement journey map:
 
@@ -237,9 +236,7 @@ Doxa is anchored in a 9-movement journey map:
 
 ## Where Doxa MCP is listed
 
-- **Anthropic MCP Registry**: [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/) (search "doxa")
-- **Cursor Directory**: [cursor.directory/plugins/doxa-mcp](https://cursor.directory/plugins/doxa-mcp)
-- **Smithery**: [smithery.ai/server/garth/doxa-mcp](https://smithery.ai/server/garth/doxa-mcp)
+- **Official MCP Registry**: [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/) (search "doxa")
 - **mcp.so**: [mcp.so/server/doxa-mcp](https://mcp.so/server/doxa-mcp)
 - **Glama**: [glama.ai/mcp/servers/The-Doxa-Way/doxa-mcp-schema](https://glama.ai/mcp/servers/The-Doxa-Way/doxa-mcp-schema)
 - **npm**: [@thedoxaway/mcp-client](https://www.npmjs.com/package/@thedoxaway/mcp-client)
@@ -271,8 +268,8 @@ If your integration needs to remove the footer (white-label, internal B2B), emai
 
 - `doxa_encourage`, `doxa_scripture`, `doxa_way_movement`
 - Official MCP Registry v1.0.5
-- Self-run faith.tools rubric: 5/5, with public transcripts
-- Listed on the Official MCP Registry, Cursor, Smithery, mcp.so, Glama, npm
+- Public transcripts of a self-run of the earlier faith.tools rubric
+- Listed on the Official MCP Registry, mcp.so, Glama, npm
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to suggest features or flag issues.
 
