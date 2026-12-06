@@ -1,5 +1,5 @@
 {
-  "merkleRoot": "809873e89a878ab3d68cc676a1fd8dc8ce122b4a1e3c0054e6c0280c9d40bf70",
+  "merkleRoot": "4044a3a8bf12fab8a6b90120d4f02d83acd28b19accb56e4295da4fdc2cb0b78",
   "observations": [
     {
       "hash": "8c4477b4f683bf830b6fd91bf6958d79596304ddb08a8852ef827504a812d42e",
@@ -287,9 +287,25 @@
         "entityType": "Decision"
       },
       "timestamp": "2026-11-29T04:36:05.034Z"
+    },
+    {
+      "hash": "0d060d1f04ad708f124b67eecfabc6536a1c76d758552f3c0b7d406ce5d64eb4",
+      "entityName": "DoxaMcpSchemaLandingGatesInfra",
+      "content": "2026-12-06: .github/workflows/claude-code-review.yml deleted (0 successful runs; workflow_dispatch-only, and track_progress is rejected on that event). There is no CI review bot: the local review at the push-review-gate tier is the review, and REVIEW.md (read from the base) carries the repo's failure modes that the deleted prompt held.",
+      "provenance": {
+        "sourceFile": "REVIEW.md",
+        "lineNumber": 1,
+        "lineRange": null,
+        "fileHash": "95da2b2e8c351206dca4fa43ea3d2522e80e4890b2eaffbe2b2d98937615e114",
+        "totalLines": 35,
+        "extractedAt": "2026-12-06T14:36:10.058Z",
+        "verificationStatus": "verified",
+        "extractedBy": "knowledge-graph-merkle.js"
+      },
+      "timestamp": "2026-12-06T14:36:10.058Z"
     }
   ],
   "lastVerified": "2026-11-14T08:54:03.220Z",
   "version": 1,
-  "lastModified": "2026-11-29T04:36:05.045Z"
+  "lastModified": "2026-12-06T14:36:10.059Z"
 }
