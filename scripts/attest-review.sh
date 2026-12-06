@@ -126,18 +126,60 @@ esac
 # writer agents use, because review-gate.sh and the auto-lander (openclaw
 # land-prs.mjs) accept any row that is not `waived-tests:` as merge authority,
 # and CI reuses a level-less review note (it rejects only waivers). The tier
-# is what this repo's push-review-gate.sh --tier --committed prints for HEAD:
+# is what this repo's push-review-gate.sh --tier --committed prints for HEAD
+# (a repo with no push hook: its own table, repo_table_tier below):
 # the committed work only, since an unrelated dirty file is neither attested
 # nor pushed (max-fanout on any error: fail closed). A critical-path diff
 # (tier max-fanout) attested with the one-agent max is refused here.
 tier=""
 tier_rank() { case "$1" in low) echo 1 ;; medium) echo 2 ;; high) echo 3 ;; xhigh) echo 4 ;; max) echo 5 ;; max-fanout) echo 6 ;; *) echo 6 ;; esac; }
+# repo_table_tier <top>: the tier from a repo's OWN path->level table (Garth
+# 2026-11-26: "where a repo has a path->level table, the table decides";
+# wamemba-me: .github/gate/review-effort.mjs, re-exported by
+# scripts/release/review-depth.mjs). Used only where the repo has no push hook.
+# It runs the BASE's copy of the table (git archive of origin/<base>'s
+# .github/gate + scripts/gate into a temp dir), exactly as wamemba's gate.yml
+# Tier step runs main's copy: a branch can never lower its own level, by
+# editing the table (committed or not) or by not merging a raised table.
+# The base is refs/remotes/origin/<base> only; an empty <base>..HEAD range is
+# no answer. The table's max is its critical tier, so it maps to max-fanout
+# (the /code-review max fan-out). No base, no table in the base, no output or
+# an error: max-fanout (fail closed).
+repo_table_tier() {
+  local top="$1" base tmp t=""
+  base="refs/remotes/origin/${ATTEST_BASE_REF:-main}"
+  git -C "$top" rev-parse --verify -q "$base^{commit}" >/dev/null 2>&1 || { echo max-fanout; return; }
+  [ -n "$(git -C "$top" rev-list -n 1 "$base..HEAD" 2>/dev/null)" ] || { echo max-fanout; return; }
+  tmp="$(mktemp -d 2>/dev/null)" || { echo max-fanout; return; }
+  if git -C "$top" archive "$base" .github/gate scripts/gate 2>/dev/null | tar -x -C "$tmp" 2>/dev/null \
+    && [ -f "$tmp/.github/gate/review-effort.mjs" ]; then
+    # GITHUB_OUTPUT unset: the table appends a step output when it is set.
+    t="$(cd "$top" && env -u GITHUB_OUTPUT node "$tmp/.github/gate/review-effort.mjs" "$base" </dev/null 2>/dev/null \
+      | sed -nE 's/^review effort: (low|medium|high|max)$/\1/p' | head -1)" || t=""
+  fi
+  rm -rf "${tmp:?}"
+  [ "$t" = max ] && t=max-fanout
+  echo "${t:-max-fanout}"
+}
+# The push hook, when this repo has one, always decides; the table is used only
+# without it (files in the working tree can never replace the hook).
+top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+hook="$top/.claude/hooks/push-review-gate.sh"
+if [ -n "$top" ] && [ -f "$hook" ]; then
+  tier_src=hook; tier_cmd="bash .claude/hooks/push-review-gate.sh --tier"; waive_max=2
+else
+  # A table's low is any path no rule names, and its medium is code: a waiver
+  # is only for its low tier.
+  tier_src=table; tier_cmd="node .github/gate/review-effort.mjs origin/${ATTEST_BASE_REF:-main} (its max = max-fanout)"; waive_max=1
+fi
 diff_tier() {
   # stdin closed: an older copy of the hook reads a payload from stdin.
-  # No hook, no output or an error: max-fanout (fail closed).
-  local hook t
-  hook="$(git rev-parse --show-toplevel 2>/dev/null)/.claude/hooks/push-review-gate.sh"
-  [ -f "$hook" ] || { echo max-fanout; return; }
+  # No hook and no table, no output or an error: max-fanout (fail closed).
+  local t
+  if [ "$tier_src" = table ]; then
+    [ -n "$top" ] || { echo max-fanout; return; }
+    repo_table_tier "$top"; return
+  fi
   t="$(bash "$hook" --tier --committed </dev/null 2>/dev/null)" || t=max-fanout
   echo "${t:-max-fanout}"
 }
@@ -145,19 +187,19 @@ case "$verdict_lc" in
   waived-tests:*|blocked:*) ;;
   waived:*)
     tier="$(diff_tier)"
-    if [ "$(tier_rank "$tier")" -gt 2 ]; then
-      echo "attest-review.sh: refusing — this diff's risk tier is $tier, so it cannot be waived (a waiver is only for a low or medium tier: prose docs, tests, listed data). Run the $tier review (max: ONE opus-reviewer pass; max-fanout: /code-review max), then ATTEST_REVIEW_LEVEL=$tier." >&2
+    if [ "$(tier_rank "$tier")" -gt "$waive_max" ]; then
+      echo "attest-review.sh: refusing — this diff's risk tier is $tier, so it cannot be waived (a waiver is only for a low or medium tier: prose docs, tests, listed data; with a repo's own table, its low tier only). Tier for this diff: $tier_cmd. Run the $tier review (max: ONE opus-reviewer pass; max-fanout: /code-review max), then ATTEST_REVIEW_LEVEL=$tier." >&2
       exit 2
     fi ;;
   *)
     if [ -z "$review_level" ]; then
-      echo "attest-review.sh: refusing — a review verdict needs ATTEST_REVIEW_LEVEL (the /code-review level that ran). Tier for this diff: bash .claude/hooks/push-review-gate.sh --tier" >&2
+      echo "attest-review.sh: refusing — a review verdict needs ATTEST_REVIEW_LEVEL (the /code-review level that ran). Tier for this diff: $tier_cmd" >&2
       exit 2
     fi
     if [ -n "$review_level" ]; then
       tier="$(diff_tier)"
       if [ "$(tier_rank "$review_level")" -lt "$(tier_rank "$tier")" ]; then
-        echo "attest-review.sh: refusing — this diff's risk tier is $tier, so its review must run at $tier or higher, not $review_level (max-fanout: a critical path needs the /code-review max finder fan-out, not one agent). Run the $tier review (max: ONE opus-reviewer pass; max-fanout: /code-review max), then ATTEST_REVIEW_LEVEL=$tier." >&2
+        echo "attest-review.sh: refusing — this diff's risk tier is $tier, so its review must run at $tier or higher, not $review_level (max-fanout: a critical path, or no tier answer at all (fail closed), needs the /code-review max finder fan-out, not one agent). Run the $tier review (max: ONE opus-reviewer pass; max-fanout: /code-review max), then ATTEST_REVIEW_LEVEL=$tier." >&2
         exit 2
       fi
     fi ;;
