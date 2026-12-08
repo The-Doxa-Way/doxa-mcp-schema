@@ -1,0 +1,70 @@
+name: Registry status
+
+# Set the status of one published version on the official MCP registry
+# (deprecate a superseded version, or restore one). The registry grants the
+# io.github.The-Doxa-Way/* namespace only to GitHub Actions OIDC or a classic
+# PAT: `mcp-publisher login github --token "$(gh auth token)"` is refused
+# (gho_ tokens), and the device flow cannot see org roles (registry #1468).
+# Run: gh workflow run registry-status.yml -R The-Doxa-Way/doxa-mcp-schema \
+#        -f version=1.0.5 -f status=deprecated -f message="Superseded by 1.0.6"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of io.github.The-Doxa-Way/doxa-mcp to change
+        required: true
+      status:
+        description: New status
+        required: true
+        type: choice
+        options: [deprecated, active]
+      message:
+        description: Reason shown on the registry
+        required: false
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.23
+    steps:
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Set status
+        env:
+          VERSION: ${{ inputs.version }}
+          STATUS: ${{ inputs.status }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          # The CLI prints "Error:" and still exits 0 on a refused update.
+          ./mcp-publisher status --status "$STATUS" --message "$MESSAGE" \
+            io.github.The-Doxa-Way/doxa-mcp "$VERSION" 2>&1 | tee out.txt
+          if grep -q '^Error' out.txt; then exit 1; fi
+          got=$(curl -fsS "https://registry.modelcontextprotocol.io/v0/servers/io.github.The-Doxa-Way%2Fdoxa-mcp/versions/${VERSION}" \
+            | jq -r '._meta["io.modelcontextprotocol.registry/official"].status')
+          echo "registry now reports $VERSION = $got"
+          test "$got" = "$STATUS"

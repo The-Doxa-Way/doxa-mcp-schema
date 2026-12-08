@@ -1,5 +1,5 @@
 {
-  "merkleRoot": "4044a3a8bf12fab8a6b90120d4f02d83acd28b19accb56e4295da4fdc2cb0b78",
+  "merkleRoot": "1dbb015b8e47d3385042ca9cc42a926631e41afacfa106fa138c22f5c0b58651",
   "observations": [
     {
       "hash": "8c4477b4f683bf830b6fd91bf6958d79596304ddb08a8852ef827504a812d42e",
@@ -303,9 +303,25 @@
         "extractedBy": "knowledge-graph-merkle.js"
       },
       "timestamp": "2026-12-06T14:36:10.058Z"
+    },
+    {
+      "hash": "5563660fef31098a7ed029602239343fddf69dc5084570c3ff6d5e9373e94c1d",
+      "entityName": "RegistryNamespaceOrg",
+      "content": "2026-12-08: the registry now refuses the gh CLI token (gho_) for login, and its device flow cannot see org roles (registry #1468), so io.github.The-Doxa-Way/* changes need a classic PAT or GitHub Actions OIDC. .github/workflows/registry-status.yml (workflow_dispatch: version, status, message) logs in by OIDC, sets one version's status, and fails unless the registry then reports it. Built to deprecate 1.0.5, which still showed 'Self-run faith-AI check: 5/5' as active after 1.0.6.",
+      "provenance": {
+        "sourceFile": "PUBLISHING.md",
+        "lineNumber": null,
+        "lineRange": null,
+        "fileHash": "870f95517645a507331cbb0e6f129abac05874e4ebfdeaf379b1a46bbeaca242",
+        "totalLines": 114,
+        "extractedAt": "2026-12-08T16:59:27.602Z",
+        "verificationStatus": "verified",
+        "extractedBy": "knowledge-graph-merkle.js"
+      },
+      "timestamp": "2026-12-08T16:59:27.603Z"
     }
   ],
   "lastVerified": "2026-11-14T08:54:03.220Z",
   "version": 1,
-  "lastModified": "2026-12-06T14:36:10.059Z"
+  "lastModified": "2026-12-08T16:59:27.603Z"
 }

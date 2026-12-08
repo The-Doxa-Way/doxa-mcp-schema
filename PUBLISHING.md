@@ -16,10 +16,13 @@ curl -sL https://github.com/modelcontextprotocol/registry/releases/latest/downlo
   | tar -xz -C /tmp
 sudo mv /tmp/mcp-publisher /usr/local/bin/
 
-# 2. Authenticate with the gh CLI token of a PUBLIC member of The-Doxa-Way org
-#    (once: gh api -X PUT orgs/The-Doxa-Way/public_members/<login>).
+# 2. Authenticate with a classic PAT (ghp_ or github_pat_) of a PUBLIC member of
+#    The-Doxa-Way org (once: gh api -X PUT orgs/The-Doxa-Way/public_members/<login>).
+#    Since 2026-12 the registry refuses the gh CLI token (gho_), and the
+#    interactive device flow cannot see org roles (registry issue #1468).
+#    With no PAT, use GitHub Actions OIDC: the Registry status workflow below.
 #    The registry JWT lasts ~5 min, so log in right before publishing.
-mcp-publisher login github --token "$(gh auth token)"
+mcp-publisher login github --token "$GITHUB_PAT"
 
 # 3. Publish (from the doxa-mcp-schema repo root)
 cd ~/Documents/Projects/doxa-mcp-schema
@@ -36,7 +39,7 @@ open https://registry.modelcontextprotocol.io
 
 **Legacy listing**: `io.github.TheDoxaWay/doxa-mcp` 1.0.0–1.0.3 belongs to the separate GitHub *user* `TheDoxaWay` (not the org). Only that user can retire it: `mcp-publisher status --status deprecated --all-versions --message "Moved to io.github.The-Doxa-Way/doxa-mcp" io.github.TheDoxaWay/doxa-mcp`.
 
-**Updates later**: bump `version` in `server.json`, run `mcp-publisher publish` again, then deprecate the version it replaces: `mcp-publisher status --status deprecated --message "Superseded by <new>" io.github.The-Doxa-Way/doxa-mcp <old>`. A replaced version stays `active`, unflagged, in registry search until you do. After deprecation it is still listed with its old description, but flagged deprecated; only `--status deleted` removes it (on 2026-10-27, 1.0.4 still showed "faith.tools 5/5" as active after 1.0.5 had removed it).
+**Updates later**: bump `version` in `server.json`, run `mcp-publisher publish` again, then deprecate the version it replaces: `mcp-publisher status --status deprecated --message "Superseded by <new>" io.github.The-Doxa-Way/doxa-mcp <old>`. With no PAT, run the same change by OIDC: `gh workflow run registry-status.yml -R The-Doxa-Way/doxa-mcp-schema -f version=<old> -f status=deprecated -f message="Superseded by <new>"` (`.github/workflows/registry-status.yml`; it fails unless the registry then reports that status). A replaced version stays `active`, unflagged, in registry search until you do. After deprecation it is still listed with its old description, but flagged deprecated; only `--status deleted` removes it (on 2026-10-27, 1.0.4 still showed "faith.tools 5/5" as active after 1.0.5 had removed it).
 
 ---
 
