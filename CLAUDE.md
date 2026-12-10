@@ -34,8 +34,8 @@ TypeScript 7 ships `tsc` in optional platform packages).
 - Publishing is by hand, never by merge. Registry: bump `version` in `server.json`, run
   `mcp-publisher publish`, then deprecate the old version (`PUBLISHING.md`). npm: `npm publish`
   in the package folder. A version bump in git does not publish.
-- The registry namespace is `io.github.The-Doxa-Way/doxa-mcp`. Only a PUBLIC org member can
-  publish it. Keep `?src=registry` on the remote URL in `server.json` (`PUBLISHING.md`).
+- The registry namespace is `io.github.The-Doxa-Way/doxa-mcp`. Only an org Owner's PAT with read:org, or
+  GitHub Actions OIDC (`registry-status.yml`), can change it. Keep `?src=registry` on the remote URL in `server.json` (`PUBLISHING.md`).
 - The server version is in `server/package.json` and in `server/src/index.ts`. Change both.
 
 ## Landing doctrine

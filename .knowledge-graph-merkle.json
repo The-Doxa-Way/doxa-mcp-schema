@@ -1,5 +1,5 @@
 {
-  "merkleRoot": "1dbb015b8e47d3385042ca9cc42a926631e41afacfa106fa138c22f5c0b58651",
+  "merkleRoot": "37a830701a7b095b1244d7e22ac47364f7b1710668cc6708d78e036c1e978fd2",
   "observations": [
     {
       "hash": "8c4477b4f683bf830b6fd91bf6958d79596304ddb08a8852ef827504a812d42e",
@@ -319,9 +319,25 @@
         "extractedBy": "knowledge-graph-merkle.js"
       },
       "timestamp": "2026-12-08T16:59:27.603Z"
+    },
+    {
+      "hash": "0b75d3910c256fe74f9f186b68aaef293aa9dabd83d25fbbfdb8c4f42f245bed",
+      "entityName": "RegistryNamespaceOrg",
+      "content": "2026-12-10 (corrects the 2026-10-11 and 2026-12-08 lines): public membership is not the rule. A PAT gets io.github.The-Doxa-Way/* only if its user is an org Owner (admin) AND the token can read org roles (classic PAT with read:org); otherwise login still succeeds but covers only io.github.<login>/* and publish/status return 403. GitHub Actions OIDC grants the namespace to ANY id-token: write job in ANY org repo. registry-status.yml pins mcp-publisher by sha256 (the org Actions allowlist blocks sigstore/cosign-installer), checks inputs, skips when already applied, and fails unless the registry reports the status and message.",
+      "provenance": {
+        "sourceFile": "PUBLISHING.md",
+        "lineNumber": 18,
+        "lineRange": null,
+        "fileHash": "e59c1f86845d05a8896810079424655b71b1c96ff1d856f60b05532d1a874294",
+        "totalLines": 117,
+        "extractedAt": "2026-12-10T09:57:29.222Z",
+        "verificationStatus": "verified",
+        "extractedBy": "knowledge-graph-merkle.js"
+      },
+      "timestamp": "2026-12-10T09:57:29.223Z"
     }
   ],
   "lastVerified": "2026-11-14T08:54:03.220Z",
   "version": 1,
-  "lastModified": "2026-12-08T16:59:27.603Z"
+  "lastModified": "2026-12-10T09:57:29.223Z"
 }
